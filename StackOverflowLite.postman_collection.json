@@ -1,0 +1,276 @@
+{
+	"info": {
+		"name": "StackOverflow Lite Complete API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "question_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "answer_id",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Auth",
+			"item": [
+				{
+					"name": "1.1 Register User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.token) { pm.collectionVariables.set(\"token\", jsonData.token); }"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"testuser@example.com\",\n    \"username\": \"testuser\",\n    \"password\": \"Password123!\"\n}"
+						},
+						"url": { "raw": "{{base_url}}/Auth/register", "host": [ "{{base_url}}" ], "path": [ "Auth", "register" ] }
+					}
+				},
+				{
+					"name": "1.2 Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.token) { pm.collectionVariables.set(\"token\", jsonData.token); }"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"testuser@example.com\",\n    \"password\": \"Password123!\"\n}"
+						},
+						"url": { "raw": "{{base_url}}/Auth/login", "host": [ "{{base_url}}" ], "path": [ "Auth", "login" ] }
+					}
+				},
+				{
+					"name": "1.3 Get My Profile",
+					"request": {
+						"method": "GET",
+						"header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+						"url": { "raw": "{{base_url}}/Auth/profile", "host": [ "{{base_url}}" ], "path": [ "Auth", "profile" ] }
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Questions",
+			"item": [
+				{
+					"name": "2.1 Create Question",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.id) { pm.collectionVariables.set(\"question_id\", jsonData.id); }"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"How to implement Clean Architecture?\",\n    \"description\": \"I am trying to learn clean architecture in .NET 9. Any tips?\",\n    \"tags\": [\"csharp\", \"dotnet\", \"architecture\"]\n}"
+						},
+						"url": { "raw": "{{base_url}}/Questions", "host": [ "{{base_url}}" ], "path": [ "Questions" ] }
+					}
+				},
+				{
+					"name": "2.2 Get All Questions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/Questions?page=1&pageSize=10",
+							"host": [ "{{base_url}}" ],
+							"path": [ "Questions" ],
+							"query": [
+								{ "key": "page", "value": "1" },
+								{ "key": "pageSize", "value": "10" }
+							]
+						}
+					}
+				},
+				{
+					"name": "2.3 Get Question By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{base_url}}/Questions/{{question_id}}", "host": [ "{{base_url}}" ], "path": [ "Questions", "{{question_id}}" ] }
+					}
+				},
+				{
+					"name": "2.4 Update Question",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"id\": \"{{question_id}}\",\n    \"title\": \"How to implement Clean Architecture (UPDATED)?\",\n    \"description\": \"I updated the description. Still need help!\"\n}"
+						},
+						"url": { "raw": "{{base_url}}/Questions/{{question_id}}", "host": [ "{{base_url}}" ], "path": [ "Questions", "{{question_id}}" ] }
+					}
+				},
+				{
+					"name": "2.5 Delete Question",
+					"request": {
+						"method": "DELETE",
+						"header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+						"url": { "raw": "{{base_url}}/Questions/{{question_id}}", "host": [ "{{base_url}}" ], "path": [ "Questions", "{{question_id}}" ] }
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Answers",
+			"item": [
+				{
+					"name": "3.1 Create Answer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.id) { pm.collectionVariables.set(\"answer_id\", jsonData.id); }"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"content\": \"Clean Architecture separates concerns by keeping the core logic in the Domain layer.\",\n    \"questionId\": \"{{question_id}}\"\n}"
+						},
+						"url": { "raw": "{{base_url}}/questions/{{question_id}}/answers", "host": [ "{{base_url}}" ], "path": [ "questions", "{{question_id}}", "answers" ] }
+					}
+				},
+				{
+					"name": "3.2 Update Answer",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"id\": \"{{answer_id}}\",\n    \"content\": \"UPDATED: Clean Architecture separates concerns completely without depending on DB.\"\n}"
+						},
+						"url": { "raw": "{{base_url}}/questions/{{question_id}}/answers/{{answer_id}}", "host": [ "{{base_url}}" ], "path": [ "questions", "{{question_id}}", "answers", "{{answer_id}}" ] }
+					}
+				},
+				{
+					"name": "3.3 Accept Answer",
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+						"url": { "raw": "{{base_url}}/questions/{{question_id}}/answers/{{answer_id}}/accept", "host": [ "{{base_url}}" ], "path": [ "questions", "{{question_id}}", "answers", "{{answer_id}}", "accept" ] }
+					}
+				},
+				{
+					"name": "3.4 Unmark Accepted Answer",
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+						"url": { "raw": "{{base_url}}/questions/{{question_id}}/answers/unmark-accepted", "host": [ "{{base_url}}" ], "path": [ "questions", "{{question_id}}", "answers", "unmark-accepted" ] }
+					}
+				},
+				{
+					"name": "3.5 Delete Answer",
+					"request": {
+						"method": "DELETE",
+						"header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+						"url": { "raw": "{{base_url}}/questions/{{question_id}}/answers/{{answer_id}}", "host": [ "{{base_url}}" ], "path": [ "questions", "{{question_id}}", "answers", "{{answer_id}}" ] }
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Votes",
+			"item": [
+				{
+					"name": "4.1 Upvote Question",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"votableId\": \"{{question_id}}\",\n    \"type\": \"Question\",\n    \"value\": \"Upvote\"\n}"
+						},
+						"url": { "raw": "{{base_url}}/Votes", "host": [ "{{base_url}}" ], "path": [ "Votes" ] }
+					}
+				},
+				{
+					"name": "4.2 Downvote Answer",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"votableId\": \"{{answer_id}}\",\n    \"type\": \"Answer\",\n    \"value\": \"Downvote\"\n}"
+						},
+						"url": { "raw": "{{base_url}}/Votes", "host": [ "{{base_url}}" ], "path": [ "Votes" ] }
+					}
+				}
+			]
+		}
+	]
+}
